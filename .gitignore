@@ -1,0 +1,42 @@
+# ---------------------------------------------------------------------------
+# bill · 主流账单体系学习工作台
+# 原则：只提交源码、SQL、文档与依赖锁；运行产物与本地工作记忆不入库。
+# ---------------------------------------------------------------------------
+
+# 依赖与包管理器
+node_modules/
+**/node_modules/
+.pnpm-store/
+npm-debug.log*
+yarn-error.log*
+
+# 本地配置与密钥（示例文件可以入库）
+.env
+.env.*
+!.env.example
+
+# 运行时产物
+*.log
+*.pid
+*.tmp
+*.swp
+*.swo
+*.bak
+*.orig
+*.dump
+*.sql.gz
+
+# 数据库 / 容器数据卷
+pgdata/
+docker-data/
+*.tar
+
+# 编辑器与操作系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# WorkBuddy 本地工作记忆：非源码，保留在磁盘上但不纳入版本控制
+.workbuddy/

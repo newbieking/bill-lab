@@ -1,0 +1,19 @@
+# 统一 LF：Windows 检出时不要把 SQL / JS 转成 CRLF，避免整文件 diff 噪声
+* text=auto eol=lf
+
+*.md   text eol=lf
+*.sql  text eol=lf
+*.js   text eol=lf
+*.css  text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.sh   text eol=lf
+
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary

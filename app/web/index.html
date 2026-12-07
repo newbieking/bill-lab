@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>账单体系学习工作台 · 从业务到实现</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">B</div>
+      <div>
+        <h1>账单体系学习工作台</h1>
+        <p>真实业务场景 → 业务单据 → 会计凭证 → 未清项 → 总账 → 对账　<span class="db-tag">PostgreSQL 16 · bill_clerk</span></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost" id="btnRunAll">运行完整剧本</button>
+      <button class="btn btn-ghost" id="btnRefresh">刷新账本</button>
+      <button class="btn btn-danger-ghost" id="btnReset">重置演示数据</button>
+    </div>
+  </header>
+
+  <section class="kpi-bar" id="kpiBar"></section>
+
+  <div class="layout">
+    <aside class="scenario-pane">
+      <div class="pane-head">
+        <div>
+          <span class="eyebrow">BUSINESS VIEW</span>
+          <h2>业务剧本</h2>
+          <p>按真实账单周期逐步执行；每一步都会真实写库</p>
+        </div>
+        <span class="progress-pill" id="progressPill">0 / 0</span>
+      </div>
+      <div class="runner" id="runner"></div>
+      <div class="scenario-scroll" id="scenario"></div>
+    </aside>
+
+    <main class="workspace">
+      <nav class="tabs" id="tabs"></nav>
+      <div class="tab-body" id="tabBody"></div>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <span>数据源：01_schema / 02_guards / 04_ledger / 06_demo_seed</span>
+    <span>应用层以 bill_clerk 连接：可制单，账务事实与凭证只能经过账函数写入</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

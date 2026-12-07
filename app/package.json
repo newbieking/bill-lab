@@ -1,0 +1,17 @@
+{
+  "name": "bill-learning-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "description": "主流账单体系学习工作台：浏览器 -> REST API -> PostgreSQL 真实账套",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check web/app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

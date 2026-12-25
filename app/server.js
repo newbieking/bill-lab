@@ -19,6 +19,7 @@ const { Pool } = require('pg');
 
 const TENANT = 1;
 const PORT = Number(process.env.PORT || 8787);
+const HOST = process.env.HOST || '127.0.0.1';
 const WEB = path.join(__dirname, 'web');
 
 const pool = new Pool({
@@ -534,6 +535,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`账单学习工作台: http://127.0.0.1:${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`账单学习工作台: http://${HOST}:${PORT}`);
 });

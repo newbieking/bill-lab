@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: bill-lab-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-appcheck}
+      POSTGRES_DB: ${POSTGRES_DB:-billapp}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - bill_lab_pgdata:/var/lib/postgresql/data
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/02_guards.sql:/docker-entrypoint-initdb.d/02_guards.sql:ro
+      - ./sql/04_ledger.sql:/docker-entrypoint-initdb.d/04_ledger.sql:ro
+      - ./sql/06_demo_seed.sql:/docker-entrypoint-initdb.d/06_demo_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${POSTGRES_DB:-billapp}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: ./app
+    container_name: bill-lab-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8787
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB:-billapp}
+      PGUSER: ${PGUSER:-bill_clerk}
+      PGPASSWORD: ${PGPASSWORD:-billclerk}
+    ports:
+      - "127.0.0.1:8787:8787"
+
+volumes:
+  bill_lab_pgdata:

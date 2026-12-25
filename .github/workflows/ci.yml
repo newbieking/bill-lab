@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  sql-acceptance:
+    name: SQL 断言回归 (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: check
+          POSTGRES_DB: billcheck
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d billcheck"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: check
+      PGDATABASE: billcheck
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 psql 客户端
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: 顺序执行 01 → 02 → 03 → 04 → 05 断言
+        run: |
+          for f in 01_schema 02_guards 03_acceptance 04_ledger 05_ledger_acceptance; do
+            echo "=== Running sql/${f}.sql ==="
+            psql -v ON_ERROR_STOP=1 -f "sql/${f}.sql"
+          done
+
+      - name: 校验 06_demo_seed.sql 在独立库可加载
+        run: |
+          createdb billapp
+          for f in 01_schema 02_guards 04_ledger 06_demo_seed; do
+            echo "=== Running sql/${f}.sql on billapp ==="
+            psql -v ON_ERROR_STOP=1 -d billapp -f "sql/${f}.sql"
+          done
+
+  app-check:
+    name: 工作台语法检查 (Node 22)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - run: npm ci
+      - run: npm run check
